@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { gsap } from "gsap";
 import sideImg from "@/assets/portrait-side-composited.webp";
 import frontImg from "@/assets/portrait-front-composited.webp";
@@ -16,7 +16,7 @@ export function MobileIntro({ mode = "full", onReveal, onDone }: MobileIntroProp
   const overlayRef = useRef<HTMLDivElement>(null);
   const wordmarkWrapRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
-  const [counterText, setCounterText] = useState("0");
+  const counterRef = useRef<HTMLSpanElement>(null);
 
   const topRatioRef = useRef(0.18);
   const bottomRatioRef = useRef(0.82);
@@ -122,10 +122,24 @@ export function MobileIntro({ mode = "full", onReveal, onDone }: MobileIntroProp
       return img.decode().catch(() => {});
     };
 
-    if (typeof document !== "undefined" && document.fonts) {
-      document.fonts.ready.then(() => {
+    if (typeof document !== "undefined") {
+      if (!document.getElementById("mobile-manrope-800")) {
+        const link = document.createElement("link");
+        link.id = "mobile-manrope-800";
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap";
+        document.head.appendChild(link);
+      }
+      if (document.fonts) {
+        Promise.all([
+          document.fonts.ready,
+          document.fonts.load('800 1em "Manrope"').catch(() => {}),
+        ]).then(() => {
+          fontsReady = true;
+        });
+      } else {
         fontsReady = true;
-      });
+      }
     } else {
       fontsReady = true;
     }
@@ -183,7 +197,9 @@ export function MobileIntro({ mode = "full", onReveal, onDone }: MobileIntroProp
       }
 
       const pClamped = Math.min(100, Math.max(0, displayProgress));
-      setCounterText(Math.floor(pClamped).toString());
+      if (counterRef.current) {
+        counterRef.current.textContent = `LOADING... ${Math.floor(pClamped)} %`;
+      }
 
       // Wave calculation
       phase1 += dt * 4.0;
@@ -278,8 +294,11 @@ export function MobileIntro({ mode = "full", onReveal, onDone }: MobileIntroProp
 
         {/* Counter bottom-right under wordmark */}
         <div className="w-full flex justify-end pt-2 pr-1">
-          <span className="font-mono text-[11px] sm:text-[12px] uppercase tracking-widest text-[#E8DED0]/70 font-semibold">
-            LOADING... {counterText} %
+          <span
+            ref={counterRef}
+            className="font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.14em] text-[#E8DED0]/70 font-semibold"
+          >
+            LOADING... 0 %
           </span>
         </div>
       </div>

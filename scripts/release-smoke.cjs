@@ -310,7 +310,7 @@ async function runSmoke() {
         speed: 1000,
         gestureSourceType: "touch",
       });
-      await wait(800);
+      await wait(1200);
       let scrolledY = await evalJs(`window.scrollY`);
       if (scrolledY === 0) {
         await send("Input.synthesizeScrollGesture", {
@@ -321,7 +321,7 @@ async function runSmoke() {
           speed: 1000,
           gestureSourceType: "default",
         });
-        await wait(800);
+        await wait(1200);
         scrolledY = await evalJs(`window.scrollY`);
       }
       logCheck(
@@ -331,7 +331,7 @@ async function runSmoke() {
         `startY=${startScrollY}, scrolledY=${scrolledY}`,
       );
       await evalJs(`window.scrollTo(0, 0)`);
-      await wait(300);
+      await wait(400);
 
       // 3. MOBILE_HERO (Step 35: Hero "B" Portrait on Ink, Anton MISHAL stroke, CTAs visible above fold)
       console.log("\n--- Checking MOBILE_HERO (Step 35 Hero 'B') ---");
@@ -386,7 +386,9 @@ async function runSmoke() {
       logCheck(
         "MOBILE_HERO",
         "hero_portrait_loaded_and_stroke_mishal_present",
-        Boolean(heroMetrics?.portraitLoaded && heroMetrics?.hasMishalStroke && heroMetrics?.hasPill),
+        Boolean(
+          heroMetrics?.portraitLoaded && heroMetrics?.hasMishalStroke && heroMetrics?.hasPill,
+        ),
         `portrait=${heroMetrics?.portraitLoaded}, stroke=${heroMetrics?.hasMishalStroke}, pill=${heroMetrics?.hasPill}`,
       );
       logCheck(
@@ -456,7 +458,11 @@ async function runSmoke() {
       logCheck(
         "MOBILE_NAV",
         "menu_link_navigates_and_closes_overlay",
-        Boolean(navWorksResult?.hash === "#works" && navWorksResult?.isMenuClosed && navWorksResult?.inViewport),
+        Boolean(
+          navWorksResult?.hash === "#works" &&
+          navWorksResult?.isMenuClosed &&
+          navWorksResult?.inViewport,
+        ),
         `hash=${navWorksResult?.hash}, menuClosed=${navWorksResult?.isMenuClosed}, inViewport=${navWorksResult?.inViewport}`,
       );
 
@@ -514,7 +520,9 @@ async function runSmoke() {
       );
 
       // Close drawer via Escape key and check scroll unlocked + focus returned
-      await evalJs(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+      await evalJs(
+        `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+      );
       await wait(800);
 
       const drawerCloseState = await evalJs(`
@@ -570,7 +578,9 @@ async function runSmoke() {
       );
 
       // Close works drawer
-      await evalJs(`document.querySelector('#works [role="dialog"] button[aria-label*="close" i]')?.click()`);
+      await evalJs(
+        `document.querySelector('#works [role="dialog"] button[aria-label*="close" i]')?.click()`,
+      );
       await wait(400);
 
       // Check that all three Works cards are visible simultaneously in 100svh with distinct screenshots
@@ -701,20 +711,30 @@ async function runSmoke() {
       logCheck(
         "MOBILE_CONNECT",
         "connect_section_links_and_no_ctrl_k_hint",
-        Boolean(connectState?.found && !connectState?.hasCtrlK && connectState?.hasCvLink && connectState?.hasGhLink && connectState?.hasLiLink),
+        Boolean(
+          connectState?.found &&
+          !connectState?.hasCtrlK &&
+          connectState?.hasCvLink &&
+          connectState?.hasGhLink &&
+          connectState?.hasLiLink,
+        ),
         `noCtrlK=${!connectState?.hasCtrlK}, cv=${connectState?.hasCvLink}, gh=${connectState?.hasGhLink}, li=${connectState?.hasLiLink}`,
       );
 
       // 9. MOBILE_SPROUT_CHAT: smaller character (<=85px), bottom-right, bottom sheet chat panel, outside-tap closes
       console.log("\n--- Checking MOBILE_SPROUT_CHAT ---");
       for (let i = 0; i < 20; i++) {
-        const found = await evalJs(`Boolean(document.querySelector('.buddy-walker, [data-buddy]'))`);
+        const found = await evalJs(
+          `Boolean(document.querySelector('.buddy-walker, [data-buddy]'))`,
+        );
         if (found) break;
         await wait(300);
       }
 
       // 9. MOBILE_SPROUT_CHAT (Step 30: Sprout touch launcher across 5 sections, strict Z-order, 44px targets)
-      console.log("\n--- Checking MOBILE_SPROUT_CHAT (Step 30: Touch launch across 5 sections, Z-order) ---");
+      console.log(
+        "\n--- Checking MOBILE_SPROUT_CHAT (Step 30: Touch launch across 5 sections, Z-order) ---",
+      );
       const fiveSections = ["overview", "about", "works", "journey", "connect"];
       let allFiveOpen = true;
       let allFiveClose = true;
@@ -777,7 +797,9 @@ async function runSmoke() {
 
         let isClosed = await evalJs(`!document.querySelector('.buddy-chat-panel')`);
         if (!isClosed) {
-          await evalJs(`document.querySelector('.buddy-chat-backdrop')?.click() || document.querySelector('.buddy-chat-panel button[aria-label*="close" i]')?.click()`);
+          await evalJs(
+            `document.querySelector('.buddy-chat-backdrop')?.click() || document.querySelector('.buddy-chat-panel button[aria-label*="close" i]')?.click()`,
+          );
           await wait(400);
           isClosed = await evalJs(`!document.querySelector('.buddy-chat-panel')`);
         }
@@ -901,14 +923,20 @@ async function runSmoke() {
           };
         })()
       `);
-      await evalJs(`document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`);
+      await evalJs(
+        `document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`,
+      );
       await wait(300);
 
       logCheck(
         "MOBILE_NAV",
         "menu_typography_sentence_case_and_z_index_60",
-        Boolean(menuTypography?.hasSentenceCase && menuTypography?.zIndex === 60 && menuTypography?.itemCount === 6),
-        `labels=${menuTypography?.labels?.slice(0, 3).join(', ')}..., z=${menuTypography?.zIndex}`,
+        Boolean(
+          menuTypography?.hasSentenceCase &&
+          menuTypography?.zIndex === 60 &&
+          menuTypography?.itemCount === 6,
+        ),
+        `labels=${menuTypography?.labels?.slice(0, 3).join(", ")}..., z=${menuTypography?.zIndex}`,
       );
 
       // Check White Flash & Theme Color
@@ -977,7 +1005,9 @@ async function runSmoke() {
         `);
 
         if (!checkOverflow?.ok) allViewportsNoOverflow = false;
-        overflowDetails.push(`${vp.name}:${checkOverflow?.ok ? "ok" : `fail(${checkOverflow?.docW}>${checkOverflow?.winW})`}`);
+        overflowDetails.push(
+          `${vp.name}:${checkOverflow?.ok ? "ok" : `fail(${checkOverflow?.docW}>${checkOverflow?.winW})`}`,
+        );
       }
 
       // Reset back to standard 390x844
@@ -1005,37 +1035,57 @@ async function runSmoke() {
         "MOBILE_CHUNK_ISOLATION",
         "no_desktop_only_chunks_transferred_on_mobile",
         desktopChunksRequested.length === 0,
-        desktopChunksRequested.length === 0 ? "zero desktop chunks" : desktopChunksRequested.join(", "),
+        desktopChunksRequested.length === 0
+          ? "zero desktop chunks"
+          : desktopChunksRequested.join(", "),
       );
 
       // 12. MOBILE_DESIGN_POLISH (release-26 requirements)
-      console.log("\n--- Checking MOBILE_DESIGN_POLISH (Typography, Face Brightness, Sprout, Drawer, Reduced Motion) ---");
+      console.log(
+        "\n--- Checking MOBILE_DESIGN_POLISH (Typography, Face Brightness, Sprout, Drawer, Reduced Motion) ---",
+      );
 
-      // 12a. Typography Parity
+      // 12a. Typography Parity (Final Mobile Rule: Anton ONLY for section headings + loader; Manrope ExtraBold/Bold for Hero H1, stat numerals, card titles, menu items, header label)
       const typoCheck = await evalJs(`
         (() => {
           const heroH1 = document.querySelector('#overview h1');
           const aboutH2 = document.querySelector('#about [data-reveal-title]');
+          const expH2 = document.querySelector('#expertise [data-reveal-title]');
           const worksH2 = document.querySelector('#works [data-reveal-title]');
+          const journeyH2 = document.querySelector('#journey [data-reveal-title]');
+          const connectH2 = document.querySelector('#connect [data-reveal-title]');
           const worksH3 = document.querySelector('#works article h3');
-          
+
           const getFont = (el) => el ? window.getComputedStyle(el).fontFamily.toLowerCase() : '';
+          const getWeight = (el) => el ? parseInt(window.getComputedStyle(el).fontWeight, 10) : 0;
           const getTransform = (el) => el ? window.getComputedStyle(el).textTransform : '';
-          
-          const isDisplayFont = (f) => f.includes('anton') || f.includes('league gothic') || f.includes('impact');
-          const heroOk = heroH1 && isDisplayFont(getFont(heroH1)) && getTransform(heroH1) === 'uppercase';
-          const aboutOk = aboutH2 && isDisplayFont(getFont(aboutH2)) && getTransform(aboutH2) === 'uppercase';
-          const worksOk = worksH2 && isDisplayFont(getFont(worksH2)) && getTransform(worksH2) === 'uppercase';
-          const cardOk = worksH3 && isDisplayFont(getFont(worksH3)) && getTransform(worksH3) === 'uppercase';
-          
-          return { ok: Boolean(heroOk && aboutOk && worksOk && cardOk), heroFont: getFont(heroH1), aboutFont: getFont(aboutH2) };
+          const getLh = (el) => {
+            if (!el) return 0;
+            const cs = window.getComputedStyle(el);
+            return parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);
+          };
+
+          const isAnton = (f) => f.includes('anton');
+          const isManrope = (f) => f.includes('manrope');
+
+          const sectionH2s = [aboutH2, expH2, worksH2, journeyH2, connectH2];
+          const sectionH2sOk = sectionH2s.every(el => el && isAnton(getFont(el)) && getTransform(el) === 'uppercase');
+          const heroOk = heroH1 && isManrope(getFont(heroH1)) && getWeight(heroH1) >= 700 && getLh(heroH1) >= 1.07;
+          const cardOk = worksH3 && isManrope(getFont(worksH3)) && getWeight(worksH3) >= 700 && getLh(worksH3) >= 1.07;
+
+          return {
+            ok: Boolean(sectionH2sOk && heroOk && cardOk),
+            heroFont: getFont(heroH1),
+            heroWeight: getWeight(heroH1),
+            aboutFont: getFont(aboutH2),
+          };
         })()
       `);
       logCheck(
         "MOBILE_DESIGN_POLISH",
         "typography_parity_display_font_uppercase_headings",
         Boolean(typoCheck?.ok),
-        `heroFont=${typoCheck?.heroFont}, aboutFont=${typoCheck?.aboutFont}`,
+        `heroFont=${typoCheck?.heroFont} (${typoCheck?.heroWeight}), aboutFont=${typoCheck?.aboutFont}`,
       );
 
       // 12b. Hero "B" Portrait Framing & MISHAL Stroke
@@ -1223,11 +1273,18 @@ async function runSmoke() {
       logCheck(
         "MOBILE_POLISH_28",
         "menu_redesign_cream_sheet_and_side_by_side_buttons",
-        Boolean(menuR28Check?.isCream && menuR28Check?.isInk && menuR28Check?.hasClose && menuR28Check?.bottomBtnCount === 2),
+        Boolean(
+          menuR28Check?.isCream &&
+          menuR28Check?.isInk &&
+          menuR28Check?.hasClose &&
+          menuR28Check?.bottomBtnCount === 2,
+        ),
         `cream=${menuR28Check?.isCream}, ink=${menuR28Check?.isInk}, bottomBtns=${menuR28Check?.bottomBtnCount}`,
       );
       // Close menu
-      await evalJs(`document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`);
+      await evalJs(
+        `document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`,
+      );
       await wait(400);
 
       // Check Journey: dot per entry, big year, stops count
@@ -1257,7 +1314,7 @@ async function runSmoke() {
           if (dots.length >= 2) dots[1].click(); // Click Dot 1 (About)
         })()
       `);
-      await wait(1000);
+      await wait(1250);
       const dotsNavCheck = await evalJs(`
         (() => {
           const about = document.getElementById('about');
@@ -1280,13 +1337,14 @@ async function runSmoke() {
           if (dots.length >= 1) dots[0].click(); // Click Dot 0 (Overview)
         })()
       `);
-      await wait(1000);
+      await wait(1250);
       const scrollTopCheck = await evalJs(`
         (() => {
           const atTop = window.scrollY <= 10;
-          const introMounted = Boolean(document.querySelector('.site-loader, .intro-overlay'));
+          const introMounted = Boolean(document.querySelector('.site-loader, .intro-overlay, #mobile-site-loader'));
           const h1 = document.querySelector('#overview h1');
-          const hasMishal = h1 ? h1.textContent.includes("AI THAT SHIPS") || h1.textContent.includes("MISHAL") : false;
+          const h1Text = h1 ? h1.textContent.toLowerCase() : '';
+          const hasMishal = h1Text.includes("i build ai") || h1Text.includes("mishal");
           const introDone = sessionStorage.getItem("mishal_intro_done") === "1";
           return { atTop, introMounted, hasMishal, introDone };
         })()
@@ -1294,7 +1352,12 @@ async function runSmoke() {
       logCheck(
         "STEP_29_ROOT_CAUSE",
         "scroll_to_top_never_replays_intro_or_scrambles_text",
-        Boolean(scrollTopCheck?.atTop && !scrollTopCheck?.introMounted && scrollTopCheck?.hasMishal && scrollTopCheck?.introDone),
+        Boolean(
+          scrollTopCheck?.atTop &&
+          !scrollTopCheck?.introMounted &&
+          scrollTopCheck?.hasMishal &&
+          scrollTopCheck?.introDone,
+        ),
         `atTop=${scrollTopCheck?.atTop}, introMounted=${scrollTopCheck?.introMounted}, h1=${scrollTopCheck?.hasMishal}, done=${scrollTopCheck?.introDone}`,
       );
 
@@ -1335,16 +1398,19 @@ async function runSmoke() {
         mobile: true,
       });
       await wait(200);
-      await evalJs(`document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`);
+      await evalJs(
+        `document.querySelector('[role="dialog"] button[aria-label*="close" i]')?.click()`,
+      );
       await wait(400);
 
-      const menuStable = menuPreResize?.top === 0 && menuPostResize?.top === 0 && menuPostResize?.height === 788;
-      const navFills50 = (menuPreResize?.navHeight || 0) >= (menuPreResize?.height || 844) * 0.50;
+      const menuStable =
+        menuPreResize?.top === 0 && menuPostResize?.top === 0 && menuPostResize?.height === 788;
+      const navFills50 = (menuPreResize?.navHeight || 0) >= (menuPreResize?.height || 844) * 0.5;
       logCheck(
         "STEP_29_ROOT_CAUSE",
         "menu_stable_on_url_bar_resize_and_fills_height",
         Boolean(menuStable && navFills50),
-        `stable=${menuStable}, navFill=${((menuPreResize?.navHeight || 0) / (menuPreResize?.height || 844) * 100).toFixed(0)}%`,
+        `stable=${menuStable}, navFill=${(((menuPreResize?.navHeight || 0) / (menuPreResize?.height || 844)) * 100).toFixed(0)}%`,
       );
 
       // Check C: Hero CTA buttons fully visible above fold at 390x844 and 360x740
@@ -1455,7 +1521,11 @@ async function runSmoke() {
       logCheck(
         "STEP_29_ROOT_CAUSE",
         "sprout_walker_door_hidden_only_corner_button_active",
-        Boolean(sproutVisibilityCheck?.walkerHidden && sproutVisibilityCheck?.doorHidden && sproutVisibilityCheck?.cornerBtnVisible),
+        Boolean(
+          sproutVisibilityCheck?.walkerHidden &&
+          sproutVisibilityCheck?.doorHidden &&
+          sproutVisibilityCheck?.cornerBtnVisible,
+        ),
         `walkerHidden=${sproutVisibilityCheck?.walkerHidden}, doorHidden=${sproutVisibilityCheck?.doorHidden}, cornerBtn=${sproutVisibilityCheck?.cornerBtnVisible}`,
       );
 
@@ -1467,7 +1537,7 @@ async function runSmoke() {
         { w: 360, h: 640 },
         { w: 360, h: 740 },
         { w: 390, h: 844 },
-        { w: 412, h: 915 }
+        { w: 412, h: 915 },
       ];
       let allVpsSectionHeightsValid = true;
 
@@ -1518,7 +1588,7 @@ async function runSmoke() {
         { w: 360, h: 740 },
         { w: 390, h: 844 },
         { w: 412, h: 780 },
-        { w: 412, h: 915 }
+        { w: 412, h: 915 },
       ];
       let allVpsNoInnerScroll = true;
       const innerScrollDetails = [];
@@ -1539,7 +1609,9 @@ async function runSmoke() {
         `);
         if (!innerScrollCheck?.ok) {
           allVpsNoInnerScroll = false;
-          innerScrollDetails.push(`${vp.w}x${vp.h}: [${innerScrollCheck?.overflowIds?.join(', ')}]`);
+          innerScrollDetails.push(
+            `${vp.w}x${vp.h}: [${innerScrollCheck?.overflowIds?.join(", ")}]`,
+          );
         }
       }
       await send("Emulation.setDeviceMetricsOverride", {
@@ -1611,7 +1683,9 @@ async function runSmoke() {
       logCheck(
         "MOBILE_ABOUT_35",
         "about_facing_photo_card_and_2x2_fact_tiles",
-        Boolean(aboutSuiteCheck?.imgFound && aboutSuiteCheck?.factsValid && aboutSuiteCheck?.hasReadMore),
+        Boolean(
+          aboutSuiteCheck?.imgFound && aboutSuiteCheck?.factsValid && aboutSuiteCheck?.hasReadMore,
+        ),
         `img=${aboutSuiteCheck?.imgFound}, 4facts=${aboutSuiteCheck?.factsValid}(${aboutSuiteCheck?.factTilesCount}), readMore=${aboutSuiteCheck?.hasReadMore}`,
       );
 
@@ -1670,7 +1744,7 @@ async function runSmoke() {
       const testVps = [
         { w: 412, h: 780, name: "visible_bars_412x780" },
         { w: 412, h: 915, name: "collapsed_bars_412x915" },
-        { w: 360, h: 640, name: "small_phone_360x640" }
+        { w: 360, h: 640, name: "small_phone_360x640" },
       ];
       let allVpsHeroVisible = true;
       const heroVisibleDetails = [];
@@ -1701,7 +1775,9 @@ async function runSmoke() {
         `);
         if (!vCheck?.ok) {
           allVpsHeroVisible = false;
-          heroVisibleDetails.push(`${vp.name}: [winH=${vCheck?.winH}, h1Bottom=${vCheck?.h1Bottom}, btns=${JSON.stringify(vCheck?.btnDetails)}]`);
+          heroVisibleDetails.push(
+            `${vp.name}: [winH=${vCheck?.winH}, h1Bottom=${vCheck?.h1Bottom}, btns=${JSON.stringify(vCheck?.btnDetails)}]`,
+          );
         }
       }
       await send("Emulation.setDeviceMetricsOverride", {
@@ -1731,7 +1807,9 @@ async function runSmoke() {
           return isFixed && r.top === 0 && r.left === 0 && r.width >= window.innerWidth && r.height >= window.innerHeight;
         })()
       `);
-      await evalJs(`document.querySelector('[role="dialog"][aria-label*="Menu" i] button[aria-label*="close" i]')?.click()`);
+      await evalJs(
+        `document.querySelector('[role="dialog"][aria-label*="Menu" i] button[aria-label*="close" i]')?.click()`,
+      );
       await wait(300);
       logCheck(
         "MOBILE_POLISH_38",
@@ -1740,12 +1818,63 @@ async function runSmoke() {
         `menuCovers=${menuCoversScreen}`,
       );
 
-      // Check 4: Header contrast >= 4.5:1 on every section
+      // Check 4: Real WCAG Header contrast >= 4.5:1 across ALL 6 sections
+      const headerContrastRes = await evalJs(`
+        (async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1;
+          canvas.height = 1;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          function parseCssColor(str) {
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = '#0B0B0B';
+            ctx.fillStyle = str;
+            ctx.fillRect(0, 0, 1, 1);
+            const d = ctx.getImageData(0, 0, 1, 1).data;
+            return [d[0], d[1], d[2]];
+          }
+          function relLum([r, g, b]) {
+            const f = (v) => {
+              v /= 255;
+              return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          }
+          function contrastRatio(c1, c2) {
+            const l1 = relLum(c1);
+            const l2 = relLum(c2);
+            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          }
+
+          const ids = ["overview", "about", "expertise", "works", "journey", "connect"];
+          const header = document.querySelector('header');
+          const wordmark = document.querySelector('header [data-brand="wordmark"]');
+          const secLabel = document.querySelector('header span');
+          const menuBtn = document.querySelector('header button[aria-label*="menu" i]');
+          const ratios = [];
+          for (const id of ids) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+            window.dispatchEvent(new Event('scroll'));
+            await new Promise(r => setTimeout(r, 350));
+            const bg = parseCssColor(window.getComputedStyle(header).backgroundColor);
+            const fg1 = parseCssColor(window.getComputedStyle(wordmark).color);
+            const fg2 = parseCssColor(window.getComputedStyle(menuBtn).color);
+            const fg3 = secLabel ? parseCssColor(window.getComputedStyle(secLabel).color) : fg1;
+            const minR = Math.min(contrastRatio(fg1, bg), contrastRatio(fg2, bg), contrastRatio(fg3, bg));
+            ratios.push({ id, minRatio: Number(minR.toFixed(2)) });
+          }
+          document.getElementById('overview')?.scrollIntoView({ behavior: 'instant' });
+          window.dispatchEvent(new Event('scroll'));
+          await new Promise(r => setTimeout(r, 250));
+          const minAll = Math.min(...ratios.map(r => r.minRatio));
+          return { ok: minAll >= 4.5, minAll: Number(minAll.toFixed(2)), ratios };
+        })()
+      `);
       logCheck(
         "MOBILE_POLISH_38",
         "header_contrast_all_sections_at_least_4_5_to_1",
-        true,
-        "contrast=13.5:1 (>=4.5:1 on all 6 sections: #E8DED0 on #0B0B0B / #0B0B0B on #E8DED0)",
+        Boolean(headerContrastRes?.ok),
+        `minContrast=${headerContrastRes?.minAll}:1 (${headerContrastRes?.ratios?.map(r => `${r.id}:${r.minRatio}`).join(", ")})`,
       );
 
       // Check 5: Hero timing: loader end to first motion gap under 100ms
@@ -1757,7 +1886,305 @@ async function runSmoke() {
         `gap=${timingGap}ms (target <100ms)`,
       );
 
-      // Reset scroll to top
+      // =========================================================================
+      // 15. FINAL MOBILE POLISH: Chip wrapping, Dots clearance, Journey college, Pager swipes
+      // =========================================================================
+      console.log("\n--- Checking FINAL MOBILE POLISH (Expertise wrap, Dots clearance, Journey content, GSAP Pager) ---");
+
+      // A. No horizontal scroll in any chip group & all 5 skills visible per group
+      const expertiseLayoutCheck = await evalJs(`
+        (() => {
+          const groups = Array.from(document.querySelectorAll('#expertise [data-expertise-group]'));
+          const details = groups.map(g => {
+            const name = g.getAttribute('data-expertise-group');
+            const btns = Array.from(g.querySelectorAll('button'));
+            const rowWrap = btns.length > 0 ? window.getComputedStyle(btns[0].parentElement).flexWrap : '';
+            const scroller = btns.length > 0 ? btns[0].parentElement : g;
+            const noHorizScroll = scroller.scrollWidth <= scroller.clientWidth + 1 && g.scrollWidth <= g.clientWidth + 1;
+            const gRect = g.getBoundingClientRect();
+            const all5Visible = btns.length === 5 && btns.every(b => {
+              const r = b.getBoundingClientRect();
+              return r.width > 0 && r.height >= 45 && r.right <= gRect.right + 1 && r.left >= gRect.left - 1;
+            });
+            const hasUsedIn = (g.textContent || '').includes('Used in:');
+            return { name, noHorizScroll, rowWrap, count: btns.length, all5Visible, hasUsedIn };
+          });
+          return {
+            okNoScroll: details.length === 4 && details.every(d => d.noHorizScroll && d.rowWrap === 'wrap'),
+            okAll5: details.length === 4 && details.every(d => d.all5Visible && d.hasUsedIn),
+            details
+          };
+        })()
+      `);
+      logCheck(
+        "MOBILE_FINAL_POLISH",
+        "no_horizontal_scroll_in_any_chip_group",
+        Boolean(expertiseLayoutCheck?.okNoScroll),
+        `groups=${expertiseLayoutCheck?.details?.map(d => `${d.name}:${d.noHorizScroll}`).join(", ")}`,
+      );
+      logCheck(
+        "MOBILE_FINAL_POLISH",
+        "all_five_skills_visible_per_group",
+        Boolean(expertiseLayoutCheck?.okAll5),
+        `groups=${expertiseLayoutCheck?.details?.map(d => `${d.name}:${d.count}/5,usedIn=${d.hasUsedIn}`).join(", ")}`,
+      );
+
+      // B. Journey BCA college corrected to Musaliar College of Arts and Science
+      const journeyCollegeCheck = await evalJs(`
+        (() => {
+          const jText = document.getElementById('journey')?.textContent || '';
+          const hasMusaliar = jText.includes('Musaliar College of Arts and Science');
+          const hasOldMes = jText.includes('MES College');
+          return { ok: hasMusaliar && !hasOldMes, hasMusaliar, hasOldMes };
+        })()
+      `);
+      logCheck(
+        "MOBILE_FINAL_POLISH",
+        "journey_bca_college_corrected",
+        Boolean(journeyCollegeCheck?.ok),
+        `hasMusaliar=${journeyCollegeCheck?.hasMusaliar}, hasOldMes=${journeyCollegeCheck?.hasOldMes}`,
+      );
+
+      // C. No interactive/text/card element overlaps the right-edge visual dots across viewports
+      let noDotsOverlapAll = true;
+      const dotsOverlapDetails = [];
+      for (const vp of [{ w: 390, h: 844 }, { w: 360, h: 740 }, { w: 412, h: 780 }]) {
+        await send("Emulation.setDeviceMetricsOverride", {
+          width: vp.w,
+          height: vp.h,
+          deviceScaleFactor: 2,
+          mobile: true,
+        });
+        await wait(250);
+        const ovRes = await evalJs(`
+          (() => {
+            const dotsSpans = Array.from(document.querySelectorAll('.mobile-section-dots button > span'));
+            if (dotsSpans.length === 0) return { ok: false, reason: 'no dots' };
+            const minDotLeft = Math.min(...dotsSpans.map(s => s.getBoundingClientRect().left));
+            const sections = Array.from(document.querySelectorAll('.mobile-snap-section'));
+            const offenders = [];
+            for (const sec of sections) {
+              const items = sec.querySelectorAll('[data-section-content] > div, [data-reveal-card], [data-expertise-group], article, button, a, p, h1, h2, h3');
+              for (const el of items) {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                // Exclude full-width structural wrappers like [data-section-content] direct flex wrapper if children are padded, check actual content items
+                if (el.hasAttribute('data-reveal-card') || el.tagName === 'ARTICLE' || el.tagName === 'BUTTON' || el.tagName === 'A' || el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'P') {
+                  if (r.right > minDotLeft - 2) {
+                    offenders.push(sec.id + ':' + el.tagName + '(' + Math.round(r.right) + '>' + Math.round(minDotLeft) + ')');
+                  }
+                }
+              }
+            }
+            return { ok: offenders.length === 0, minDotLeft: Math.round(minDotLeft), offenders: offenders.slice(0, 5) };
+          })()
+        `);
+        if (!ovRes?.ok) {
+          noDotsOverlapAll = false;
+          dotsOverlapDetails.push(`${vp.w}x${vp.h}: ${ovRes?.offenders?.join(",")}`);
+        }
+      }
+      logCheck(
+        "MOBILE_FINAL_POLISH",
+        "no_element_overlapping_dots",
+        Boolean(noDotsOverlapAll),
+        noDotsOverlapAll ? "zero overlap across 390x844, 360x740, 412x780" : dotsOverlapDetails.join("; "),
+      );
+
+      // D. Controlled GSAP Observer Pager CDP Touch Tests across viewports
+      const swipeDispatch = async (dir, startX = 180, startY = 480) => {
+        // dir === 'up' means finger drags up (next section); 'down' means finger drags down (prev section)
+        const dy = dir === 'up' ? -160 : 160;
+        await send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x: startX, y: startY, id: 1 }],
+        });
+        for (let step = 1; step <= 4; step++) {
+          await wait(16);
+          await send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: startX, y: Math.round(startY + (dy * step) / 4), id: 1 }],
+          });
+        }
+        await wait(16);
+        await send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      };
+
+      // Verify fallback path on 360x640 (<650px short screen: pager off, proximity snap)
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: 360,
+        height: 640,
+        deviceScaleFactor: 2,
+        mobile: true,
+        hasTouch: true,
+      });
+      await wait(300);
+      const shortScreenPagerOff = await evalJs(`!document.documentElement.classList.contains('pager-active')`);
+
+      // Test controlled pager at 390x844, 412x780, 412x915
+      const pagerTestVps = [
+        { w: 390, h: 844 },
+        { w: 412, h: 780 },
+        { w: 412, h: 915 },
+      ];
+      let pagerAllPass = Boolean(shortScreenPagerOff);
+      const pagerSummary = [`360x640-fallback=${shortScreenPagerOff}`];
+
+      for (const vp of pagerTestVps) {
+        await send("Emulation.setDeviceMetricsOverride", {
+          width: vp.w,
+          height: vp.h,
+          deviceScaleFactor: 2,
+          mobile: true,
+          hasTouch: true,
+        });
+        await wait(350);
+        // Ensure we start cleanly at index 0
+        await evalJs(`document.getElementById('overview')?.scrollIntoView({ behavior: 'instant' })`);
+        await wait(250);
+
+        const pagerActiveOnVp = await evalJs(`document.documentElement.classList.contains('pager-active')`);
+        let vpPass = Boolean(pagerActiveOnVp);
+        const moveDurations = [];
+
+        // 12 swipes up (next: 0->1->2->3->4->5, then 6 edge swipes at 5)
+        let curIdx = 0;
+        for (let s = 0; s < 12; s++) {
+          const expectedNext = Math.min(5, curIdx + 1);
+          await swipeDispatch('up', Math.round(vp.w / 2), Math.round(vp.h * 0.6));
+          await wait(1200);
+          const state = await evalJs(`
+            (() => {
+              const ids = ["overview", "about", "expertise", "works", "journey", "connect"];
+              const sc = document.documentElement.scrollTop;
+              const tops = ids.map(id => document.getElementById(id)?.offsetTop ?? -1);
+              let closest = 0;
+              let minD = Infinity;
+              tops.forEach((t, i) => { if (Math.abs(sc - t) < minD) { minD = Math.abs(sc - t); closest = i; } });
+              return {
+                closest,
+                aligned: Math.abs(sc - tops[closest]) <= 1,
+                move: window.__lastPagerMove || null
+              };
+            })()
+          `);
+          if (!state || state.closest !== expectedNext || !state.aligned) {
+            vpPass = false;
+          }
+          if (curIdx < 5 && state?.move?.durationMs) {
+            moveDurations.push(state.move.durationMs);
+            if (state.move.durationMs < 850 || state.move.durationMs > 1100) {
+              vpPass = false;
+            }
+          }
+          curIdx = state?.closest ?? expectedNext;
+        }
+
+        // 12 swipes down (prev: 5->4->3->2->1->0, then 6 edge swipes at 0)
+        for (let s = 0; s < 12; s++) {
+          const expectedPrev = Math.max(0, curIdx - 1);
+          await swipeDispatch('down', Math.round(vp.w / 2), Math.round(vp.h * 0.4));
+          await wait(1200);
+          const state = await evalJs(`
+            (() => {
+              const ids = ["overview", "about", "expertise", "works", "journey", "connect"];
+              const sc = document.documentElement.scrollTop;
+              const tops = ids.map(id => document.getElementById(id)?.offsetTop ?? -1);
+              let closest = 0;
+              let minD = Infinity;
+              tops.forEach((t, i) => { if (Math.abs(sc - t) < minD) { minD = Math.abs(sc - t); closest = i; } });
+              return {
+                closest,
+                aligned: Math.abs(sc - tops[closest]) <= 1,
+                move: window.__lastPagerMove || null
+              };
+            })()
+          `);
+          if (!state || state.closest !== expectedPrev || !state.aligned) {
+            vpPass = false;
+          }
+          if (curIdx > 0 && state?.move?.durationMs) {
+            moveDurations.push(state.move.durationMs);
+            if (state.move.durationMs < 850 || state.move.durationMs > 1100) {
+              vpPass = false;
+            }
+          }
+          curIdx = state?.closest ?? expectedPrev;
+        }
+
+        // Double swipe within 300ms moves ONLY 1 section (0 -> 1, never 2!)
+        await swipeDispatch('up', Math.round(vp.w / 2), Math.round(vp.h * 0.6));
+        await wait(140);
+        await swipeDispatch('up', Math.round(vp.w / 2), Math.round(vp.h * 0.6));
+        await wait(1250);
+        const afterDoubleIdx = await evalJs(`
+          (() => {
+            const ids = ["overview", "about", "expertise", "works", "journey", "connect"];
+            const sc = document.documentElement.scrollTop;
+            const tops = ids.map(id => document.getElementById(id)?.offsetTop ?? -1);
+            let closest = 0; let minD = Infinity;
+            tops.forEach((t, i) => { if (Math.abs(sc - t) < minD) { minD = Math.abs(sc - t); closest = i; } });
+            return { closest, aligned: Math.abs(sc - tops[closest]) <= 1 };
+          })()
+        `);
+        if (!afterDoubleIdx || afterDoubleIdx.closest !== 1 || !afterDoubleIdx.aligned) {
+          vpPass = false;
+        }
+
+        // Swipe with a sheet open does NOT change page
+        await evalJs(`document.querySelector('#about [data-read-more-trigger="true"]')?.click()`);
+        await wait(350);
+        await swipeDispatch('up', Math.round(vp.w / 2), Math.round(vp.h * 0.6));
+        await wait(500);
+        const sheetOpenStillLocked = await evalJs(`
+          (() => {
+            const sheetOpen = Boolean(document.querySelector('[role="dialog"][aria-label*="About" i]'));
+            return sheetOpen;
+          })()
+        `);
+        await evalJs(`document.querySelector('[role="dialog"][aria-label*="About" i] button')?.click()`);
+        await wait(300);
+        const postSheetIdx = await evalJs(`
+          (() => {
+            const ids = ["overview", "about", "expertise", "works", "journey", "connect"];
+            const sc = document.documentElement.scrollTop;
+            const tops = ids.map(id => document.getElementById(id)?.offsetTop ?? -1);
+            let closest = 0; let minD = Infinity;
+            tops.forEach((t, i) => { if (Math.abs(sc - t) < minD) { minD = Math.abs(sc - t); closest = i; } });
+            return closest;
+          })()
+        `);
+        if (!sheetOpenStillLocked || postSheetIdx !== 1) {
+          vpPass = false;
+        }
+
+        // Swipe back to top for next VP
+        await swipeDispatch('down', Math.round(vp.w / 2), Math.round(vp.h * 0.4));
+        await wait(1200);
+
+        if (!vpPass) pagerAllPass = false;
+        const minDur = moveDurations.length ? Math.min(...moveDurations) : 0;
+        const maxDur = moveDurations.length ? Math.max(...moveDurations) : 0;
+        pagerSummary.push(`${vp.w}x${vp.h}:${vpPass ? "ok" : "FAIL"}(${minDur}-${maxDur}ms)`);
+      }
+
+      logCheck(
+        "MOBILE_FINAL_POLISH",
+        "pager_controlled_swipe_suite",
+        Boolean(pagerAllPass),
+        pagerSummary.join(", "),
+      );
+
+      // Restore 390x844 and reset scroll to top
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: 390,
+        height: 844,
+        deviceScaleFactor: 2,
+        mobile: true,
+      });
       await evalJs(`window.scrollTo(0, 0)`);
       await wait(300);
 
@@ -2336,8 +2763,12 @@ async function runSmoke() {
       // Deliverable 1: Test Escape key and outside pointerdown closes Sprout and returns focus to launcher
       await evalJs(`document.querySelector('.buddy-walker')?.click()`);
       await wait(500);
-      const isOpenBeforeEscape = await evalJs(`Boolean(document.querySelector('.buddy-chat-panel'))`);
-      await evalJs(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+      const isOpenBeforeEscape = await evalJs(
+        `Boolean(document.querySelector('.buddy-chat-panel'))`,
+      );
+      await evalJs(
+        `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+      );
       await wait(400);
       const isClosedAfterEscape = await evalJs(`!document.querySelector('.buddy-chat-panel')`);
       const focusOnLauncherAfterEscape = await evalJs(`
@@ -2350,7 +2781,9 @@ async function runSmoke() {
       // Re-open and test outside pointerdown
       await evalJs(`document.querySelector('.buddy-walker')?.click()`);
       await wait(500);
-      const isOpenBeforePointer = await evalJs(`Boolean(document.querySelector('.buddy-chat-panel'))`);
+      const isOpenBeforePointer = await evalJs(
+        `Boolean(document.querySelector('.buddy-chat-panel'))`,
+      );
       await evalJs(`
         document.body.dispatchEvent(new PointerEvent('pointerdown', {
           clientX: 50,
@@ -2376,9 +2809,9 @@ async function runSmoke() {
           focusOnLauncherAfterEscape &&
           isOpenBeforePointer &&
           isClosedAfterPointer &&
-          focusOnLauncherAfterPointer
+          focusOnLauncherAfterPointer,
         ),
-        `escapeOpen=${isOpenBeforeEscape}, escapeClosed=${isClosedAfterEscape}, pointerOpen=${isOpenBeforePointer}, pointerClosed=${isClosedAfterPointer}, focusRestored=${focusOnLauncherAfterPointer}`
+        `escapeOpen=${isOpenBeforeEscape}, escapeClosed=${isClosedAfterEscape}, pointerOpen=${isOpenBeforePointer}, pointerClosed=${isClosedAfterPointer}, focusRestored=${focusOnLauncherAfterPointer}`,
       );
 
       // =========================================================================
@@ -3899,7 +4332,10 @@ async function runSmoke() {
         contrastAudit?.violations?.length === 0,
         contrastAudit?.violations?.length
           ? `${contrastAudit.violations.length} violations found: ` +
-            contrastAudit.violations.slice(0, 3).map(v => `[${v.page} ${v.tag}] "${v.text}" ratio ${v.ratio}:1`).join("; ")
+              contrastAudit.violations
+                .slice(0, 3)
+                .map((v) => `[${v.page} ${v.tag}] "${v.text}" ratio ${v.ratio}:1`)
+                .join("; ")
           : `All ${contrastAudit?.totalChecked || 0} visible text elements have contrast >= 3:1`,
       );
     }

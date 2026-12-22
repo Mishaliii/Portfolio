@@ -2485,10 +2485,10 @@ html.paged .page:not(.is-active) [data-card] {
     visibility: hidden !important;
   }
 
-  /* Step 36: Mobile Foundation - Exactly one scroller on html.mobile-site-active */
+  /* Step 36 & Final Mobile Pager Foundation - Exactly one scroller on html.mobile-site-active */
   html.mobile-site-active {
     --screen-h: 100svh;
-    scroll-snap-type: y mandatory !important;
+    scroll-snap-type: y proximity;
     scroll-behavior: auto;
     overflow-y: scroll !important;
     overflow-x: hidden !important;
@@ -2496,11 +2496,43 @@ html.paged .page:not(.is-active) [data-card] {
     -webkit-overflow-scrolling: touch;
   }
 
+  /* When GSAP Observer + ScrollToPlugin pager is active, disable native snap & free-scroll */
+  html.mobile-site-active.pager-active {
+    scroll-snap-type: none !important;
+    overscroll-behavior: none !important;
+  }
+
+  html.mobile-site-active.pager-active .mobile-snap-section {
+    touch-action: none !important;
+    overscroll-behavior: none !important;
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+  }
+
+  html.mobile-site-active.pager-active [data-section-content] {
+    will-change: transform, opacity;
+  }
+
+  /* Explicit touch-action exceptions for horizontal scrollers and open sheets */
+  html.mobile-site-active [data-pager-scroll="x"] {
+    touch-action: pan-x !important;
+    overscroll-behavior-x: contain !important;
+  }
+
+  html.mobile-site-active [data-pager-scroll="y"],
+  html.mobile-site-active [data-drawer-content],
+  html.mobile-site-active .buddy-chat-panel,
+  html.mobile-site-active .buddy-transcript {
+    touch-action: pan-y !important;
+    overscroll-behavior: contain !important;
+  }
+
   html.mobile-site-active body {
     overflow: visible !important;
     height: auto !important;
     min-height: 100% !important;
     background: #0b0b0b !important;
+    overscroll-behavior: none !important;
   }
 
   html.mobile-site-active.scroll-locked {
@@ -2518,23 +2550,24 @@ html.paged .page:not(.is-active) [data-card] {
     height: var(--screen-h, 100svh) !important;
     min-height: var(--screen-h, 100svh) !important;
     max-height: var(--screen-h, 100svh) !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     overflow: hidden !important;
     position: relative;
     box-sizing: border-box;
+    contain: layout style paint;
   }
 
-  /* Step 36: Right-edge Section Dots (8px inactive 40%, active 8x24px, 44px tap area, 12px from edge) */
+  /* Right-edge Section Dots (dots anchored at right: 8px, 44px tap area) */
   .mobile-section-dots {
     position: fixed;
-    right: 12px;
+    right: 4px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 40;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-end;
     gap: 4px;
     pointer-events: auto;
   }
@@ -2545,10 +2578,10 @@ html.paged .page:not(.is-active) [data-card] {
     min-width: 44px !important;
     min-height: 44px !important;
     flex-shrink: 0 !important;
-    padding: 0 !important;
+    padding: 0 4px 0 0 !important;
     display: flex !important;
     align-items: center !important;
-    justify-content: center !important;
+    justify-content: flex-end !important;
   }
 
   body.menu-open .mobile-section-dots,
@@ -2604,8 +2637,15 @@ html.paged .page:not(.is-active) [data-card] {
     animation: green-pulse 2s ease-in-out infinite;
   }
   @keyframes green-pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: 0.5; }
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.4);
+      opacity: 0.5;
+    }
   }
 
   .btn-sheen {
@@ -2613,29 +2653,60 @@ html.paged .page:not(.is-active) [data-card] {
     overflow: hidden;
   }
   .btn-sheen::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
-    left: -100%;
+    left: 0;
     width: 60%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-    transform: skewX(-20deg);
-    animation: btn-sheen-sweep 4s infinite 1.5s;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+    animation: btn-sheen-sweep 4.5s infinite 1.5s;
     pointer-events: none;
+    will-change: transform;
   }
   @keyframes btn-sheen-sweep {
-    0% { left: -100%; }
-    20% { left: 200%; }
-    100% { left: 200%; }
+    0% {
+      transform: translateX(-160%) skewX(-20deg);
+    }
+    22% {
+      transform: translateX(300%) skewX(-20deg);
+    }
+    100% {
+      transform: translateX(300%) skewX(-20deg);
+    }
   }
 
   .btn-pulse-ring {
+    position: relative;
+  }
+  .btn-pulse-ring::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 2px solid rgba(232, 222, 208, 0.45);
+    opacity: 0;
+    transform: scale(0.96);
     animation: btn-pulse-ring 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    pointer-events: none;
+    will-change: transform, opacity;
   }
   @keyframes btn-pulse-ring {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(232, 222, 208, 0); }
-    50% { box-shadow: 0 0 0 8px rgba(232, 222, 208, 0.25); }
+    0%,
+    75%,
+    100% {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+    85% {
+      transform: scale(1.03);
+      opacity: 0.45;
+    }
+    95% {
+      transform: scale(1.06);
+      opacity: 0;
+    }
   }
 
   /* Short-screen fallback for mobile: height under 650px */
@@ -2644,13 +2715,21 @@ html.paged .page:not(.is-active) [data-card] {
       height: auto !important;
       min-height: var(--screen-h, 100svh) !important;
       max-height: none !important;
+      touch-action: pan-y !important;
+      scroll-snap-align: start !important;
     }
     #overview.mobile-snap-section {
-      height: min(var(--screen-h, 100svh), 100svh) !important;
-      max-height: min(var(--screen-h, 100svh), 100svh) !important;
+      height: var(--screen-h, 100svh) !important;
+      max-height: var(--screen-h, 100svh) !important;
     }
-    html.mobile-site-active {
+    #about [data-about-photo] {
+      max-height: 200px !important;
+      min-height: 150px !important;
+    }
+    html.mobile-site-active,
+    html.mobile-site-active.pager-active {
       scroll-snap-type: y proximity !important;
+      overscroll-behavior: auto !important;
     }
   }
 }
